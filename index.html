@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      overflow: hidden;
+    }
+    .tracker {
+      width: 100%;
+      height: 100%;
+      padding: 6px 10px;
+      display: grid;
+      grid-template-columns: 20px 1fr;
+      grid-template-rows: 11px 1fr;
+      column-gap: 8px;
+      row-gap: 4px;
+    }
+    .months {
+      grid-column: 2;
+      grid-row: 1;
+      display: grid;
+      font-size: 9px;
+      color: #8b949e;
+      line-height: 11px;
+      user-select: none;
+    }
+    .weekdays {
+      grid-column: 1;
+      grid-row: 2;
+      display: grid;
+      grid-template-rows: repeat(7, 1fr);
+      row-gap: 1px;
+      font-size: 8px;
+      color: #8b949e;
+      align-items: center;
+      user-select: none;
+    }
+    .weekdays span:nth-child(1) { grid-row: 1; }
+    .weekdays span:nth-child(2) { grid-row: 3; }
+    .weekdays span:nth-child(3) { grid-row: 5; }
+    .grid {
+      grid-column: 2;
+      grid-row: 2;
+      display: grid;
+      grid-template-rows: repeat(7, 1fr);
+      grid-auto-flow: column;
+      column-gap: 2px;
+      row-gap: 1px;
+    }
+    .dot {
+      width: 100%;
+      height: 100%;
+      border-radius: 1px;
+      background: #2c3036;
+    }
+    .dot.empty { background: transparent; }
+    .dot.done  { background: #3dd65c; }
+    .dot.today { border: 1px solid #ffffff; }
+  </style>
+</head>
+<body>
+  <div class="tracker">
+    <div class="months" id="months"></div>
+    <div class="weekdays"><span>Mon</span><span>Wed</span><span>Fri</span></div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <script>
+    function render() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const today = new Date(year, now.getMonth(), now.getDate());
+      const jan1 = new Date(year, 0, 1);
+      const dec31 = new Date(year, 11, 31);
+
+      const startOffset = (jan1.getDay() + 6) % 7;
+      const totalDays = Math.round((dec31 - jan1) / 86400000) + 1;
+      const cols = Math.ceil((startOffset + totalDays) / 7);
+
+      const mEl = document.getElementById('months');
+      const gEl = document.getElementById('grid');
+      mEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      gEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      mEl.innerHTML = '';
+      gEl.innerHTML = '';
+
+      const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      let lastMonth = -1;
+
+      for (let i = 0; i < cols * 7; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'dot';
+        const dayIndex = i - startOffset;
+
+        if (dayIndex < 0 || dayIndex >= totalDays) {
+          dot.classList.add('empty');
+        } else {
+          const d = new Date(year, 0, 1 + dayIndex);
+          dot.title = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+          if (d.getMonth() !== lastMonth && d.getDate() <= 7) {
+            const span = document.createElement('span');
+            span.textContent = monthNames[d.getMonth()];
+            span.style.gridColumn = Math.floor(i / 7) + 1;
+            mEl.appendChild(span);
+            lastMonth = d.getMonth();
+          }
+
+          if (d < today) dot.classList.add('done');
+          else if (d.getTime() === today.getTime()) dot.classList.add('done', 'today');
+        }
+        gEl.appendChild(dot);
+      }
+    }
+
+    render();
+    setInterval(render, 60000);
+  </script>
+</body>
+</html>
