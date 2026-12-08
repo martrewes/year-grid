@@ -41,6 +41,10 @@
       align-items: center;
       user-select: none;
     }
+    .weekdays span {
+    line-height: 1;
+    display: block;
+    }
     .weekdays span:nth-child(1) { grid-row: 1; }
     .weekdays span:nth-child(2) { grid-row: 3; }
     .weekdays span:nth-child(3) { grid-row: 5; }
@@ -56,7 +60,7 @@
     .dot {
       width: 100%;
       height: 100%;
-      border-radius: 1px;
+      border-radius: 8px;
       background: #2c3036;
     }
     .dot.empty { background: transparent; }
